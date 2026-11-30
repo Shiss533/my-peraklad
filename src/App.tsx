@@ -322,7 +322,6 @@ export default function App() {
             sentences={sentences}
             currentIndex={currentIndex}
             matches={matches}
-            glossary={glossary}
             glossaryTerms={getGlossaryTerms()}
             onUpdateTranslation={updateTranslation}
             onNext={nextSentence}

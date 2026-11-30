@@ -1,5 +1,5 @@
-import { useState, useRef, useCallback } from 'react';
-import { Sentence, MatchResult, GlossaryEntry } from '../types';
+import { useState, useRef, useCallback, useEffect } from 'react';
+import { Sentence, MatchResult } from '../types';
 
 interface Props {
   sentences: Sentence[];
@@ -28,6 +28,34 @@ export default function DesktopView({
   const [showAddTerm, setShowAddTerm] = useState(false);
   const [termTranslation, setTermTranslation] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // Keyboard shortcuts
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // Ctrl+Enter or Cmd+Enter - next sentence
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        e.preventDefault();
+        onNext();
+      }
+      // Ctrl+S - save to TM
+      if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+        e.preventDefault();
+        onSaveToTM();
+      }
+      // Alt+Down - next sentence
+      if (e.altKey && e.key === 'ArrowDown') {
+        e.preventDefault();
+        onNext();
+      }
+      // Alt+Up - prev sentence
+      if (e.altKey && e.key === 'ArrowUp') {
+        e.preventDefault();
+        onPrev();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [onNext, onPrev, onSaveToTM]);
 
   const currentSentence = sentences[currentIndex];
 
@@ -253,7 +281,7 @@ export default function DesktopView({
 
       {/* Bottom bar */}
       <div className="bg-white border-t px-4 py-2 flex items-center justify-between flex-shrink-0">
-        <div className="flex gap-2">
+        <div className="flex gap-2 items-center">
           <button
             onClick={onPrev}
             disabled={currentIndex === 0}
@@ -268,6 +296,9 @@ export default function DesktopView({
           >
             Далее →
           </button>
+          <span className="text-xs text-gray-400 ml-2 hidden lg:inline">
+            Alt+↑↓ навигация · Ctrl+S сохранить · Ctrl+Enter далее
+          </span>
         </div>
         <div className="flex gap-2">
           <button
